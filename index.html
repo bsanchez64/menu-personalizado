@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff9f0">
+    <meta name="description" content="Granizados frescos para pedir a domicilio o recoger en tienda.">
+    <title>La Granizada — Frío rico, hecho al momento</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #26332c;
+        --muted: #718078;
+        --paper: #fff9f0;
+        --white: #fff;
+        --green: #27764d;
+        --green-dark: #1d5e3b;
+        --lime: #d9ef8a;
+        --line: #e8e8dc;
+        --coral: #ff806b;
+        --shadow: 0 16px 40px rgb(42 56 45 / 8%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible, a:focus-visible {
+        outline: 3px solid #e6a039;
+        outline-offset: 3px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1200px;
+        margin: auto;
+        padding: 18px 28px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        font-size: 1.1rem;
+        font-weight: 900;
+        letter-spacing: -.04em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 13px;
+        background: var(--lime);
+        font-size: 1.35rem;
+      }
+
+      .shop-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: .86rem;
+      }
+
+      .shop-status::before {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #4aa66e;
+        content: "";
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        max-width: 1144px;
+        margin: 6px auto 34px;
+        padding: 54px 58px;
+        border-radius: 30px;
+        background: #e8f2d1;
+      }
+
+      .hero::after {
+        position: absolute;
+        right: 7%;
+        bottom: -100px;
+        width: 340px;
+        height: 340px;
+        border: 45px solid rgb(255 255 255 / 27%);
+        border-radius: 50%;
+        content: "";
+      }
+
+      .hero-copy { position: relative; z-index: 1; max-width: 580px; }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--green);
+        font-size: .78rem;
+        font-weight: 900;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 540px;
+        margin: 0;
+        font-size: clamp(2.4rem, 5vw, 4.3rem);
+        letter-spacing: -.07em;
+        line-height: .99;
+      }
+
+      .hero p:not(.eyebrow) {
+        max-width: 450px;
+        margin: 18px 0 24px;
+        color: #536258;
+        font-size: 1.04rem;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--green);
+        color: var(--white);
+        font-weight: 800;
+        text-decoration: none;
+        transition: background .15s, transform .15s;
+      }
+
+      .button:hover { transform: translateY(-1px); background: var(--green-dark); }
+      .button:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+
+      .hero-art {
+        position: absolute;
+        z-index: 1;
+        right: 11%;
+        bottom: 1px;
+        font-size: clamp(8rem, 19vw, 14rem);
+        filter: drop-shadow(0 18px 10px rgb(39 86 55 / 12%));
+        transform: rotate(9deg);
+      }
+
+      main { max-width: 1144px; margin: auto; padding: 0 0 50px; }
+
+      .shop-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 30px;
+        align-items: start;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        letter-spacing: -.05em;
+      }
+
+      .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+
+      .flavor-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .flavor-card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--white);
+        box-shadow: 0 4px 15px rgb(42 56 45 / 3%);
+      }
+
+      .flavor-art {
+        display: grid;
+        min-height: 128px;
+        place-items: center;
+        background: var(--flavor-color);
+        font-size: 4.8rem;
+      }
+
+      .flavor-info { padding: 15px 16px 17px; }
+      .flavor-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .flavor-title h3 { margin: 0; font-size: 1.12rem; letter-spacing: -.03em; }
+      .price { white-space: nowrap; font-size: .98rem; font-weight: 900; }
+      .flavor-info p { min-height: 42px; margin: 7px 0 13px; color: var(--muted); font-size: .86rem; }
+
+      .inventory {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 14px;
+        color: var(--green-dark);
+        font-size: .76rem;
+        font-weight: 800;
+      }
+
+      .inventory::before {
+        width: 8px;
+        height: 8px;
+        flex: 0 0 8px;
+        border-radius: 50%;
+        background: #4aa66e;
+        content: "";
+      }
+
+      .inventory.soon { color: #a36522; }
+      .inventory.soon::before { background: #e5a439; }
+      .inventory.out { color: #a15246; }
+      .inventory.out::before { background: var(--coral); }
+      .flavor-card .button { width: 100%; min-height: 42px; font-size: .88rem; }
+
+      .order-panel {
+        position: sticky;
+        top: 16px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--white);
+        box-shadow: var(--shadow);
+      }
+
+      .order-panel h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.04em; }
+      .cart-count { color: var(--muted); font-size: .85rem; }
+      .cart-items { display: grid; gap: 12px; margin: 18px 0; }
+      .empty-cart { margin: 17px 0; color: var(--muted); font-size: .9rem; }
+
+      .cart-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding-bottom: 11px;
+        border-bottom: 1px solid #f0f0e9;
+      }
+
+      .cart-name { font-size: .87rem; font-weight: 800; }
+      .cart-line-price { color: var(--muted); font-size: .78rem; }
+      .quantity-controls { display: flex; align-items: center; gap: 8px; }
+      .quantity-controls button {
+        width: 29px;
+        height: 29px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--white);
+        color: var(--ink);
+        font-weight: 900;
+      }
+
+      .quantity { min-width: 14px; text-align: center; font-size: .86rem; font-weight: 800; }
+      .cart-totals { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+      .total-row { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; }
+      .total-row.grand { margin-top: 3px; color: var(--ink); font-size: 1rem; font-weight: 900; }
+
+      fieldset { margin: 0; padding: 0; border: 0; }
+      legend { margin-bottom: 9px; font-size: .88rem; font-weight: 900; }
+      .fulfillment-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .fulfillment-option { position: relative; }
+      .fulfillment-option input { position: absolute; opacity: 0; }
+      .fulfillment-option span {
+        display: grid;
+        min-height: 62px;
+        place-items: center;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: .8rem;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .fulfillment-option input:checked + span { border-color: var(--green); background: #f0f7e9; color: var(--green-dark); }
+      .fulfillment-option input:focus-visible + span { outline: 3px solid #e6a039; outline-offset: 2px; }
+      .checkout-fields { display: grid; gap: 10px; margin: 14px 0; }
+      .checkout-fields label { display: grid; gap: 5px; font-size: .78rem; font-weight: 800; }
+
+      .checkout-fields input {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fffefa;
+        color: var(--ink);
+      }
+
+      .checkout-note { margin: 10px 0 0; color: var(--muted); font-size: .75rem; text-align: center; }
+      .confirmation {
+        margin-top: 12px;
+        padding: 11px;
+        border-radius: 12px;
+        background: #eef7e8;
+        color: var(--green-dark);
+        font-size: .83rem;
+      }
+
+      footer { padding: 20px; color: var(--muted); font-size: .8rem; text-align: center; }
+
+      @media (max-width: 900px) {
+        main { padding: 0 22px 40px; }
+        .hero { margin: 6px 22px 30px; }
+        .shop-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; }
+      }
+
+      @media (max-width: 680px) {
+        .topbar { padding: 15px 20px; }
+        .shop-status { max-width: 145px; font-size: .75rem; text-align: right; }
+        .hero { min-height: 300px; margin: 5px 14px 26px; padding: 34px 25px; }
+        .hero-copy { max-width: 390px; }
+        .hero-copy p:not(.eyebrow) { max-width: 300px; font-size: .92rem; }
+        .hero-art { right: 1%; bottom: -3px; font-size: 7rem; opacity: .8; }
+        .hero::after { right: -120px; }
+        main { padding: 0 14px 30px; }
+        .shop-layout { grid-template-columns: 1fr; }
+        .order-panel { position: static; grid-row: 1; }
+        .flavor-grid { gap: 11px; }
+        .flavor-art { min-height: 105px; font-size: 4rem; }
+        .flavor-info { padding: 12px; }
+        .flavor-title { align-items: start; flex-direction: column; gap: 0; }
+        .flavor-info p { min-height: 57px; font-size: .8rem; }
+      }
+
+      @media (max-width: 370px) {
+        .flavor-grid { grid-template-columns: 1fr; }
+        .flavor-title { align-items: baseline; flex-direction: row; }
+        .flavor-info p { min-height: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="La Granizada, inicio">
+        <span class="brand-mark" aria-hidden="true">🍧</span>
+        <span>la granizada</span>
+      </a>
+      <span class="shop-status">Tienda abierta · hasta las 20:00</span>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Un antojo bien frío</p>
+        <h1 id="hero-title">El verano cabe en un vaso.</h1>
+        <p>Granizados de fruta, preparados al momento. Pídelos para casa o pasa por tu tienda favorita.</p>
+        <a class="button" href="#sabores">Ver sabores</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">🍓</div>
+    </section>
+
+    <main>
+      <div class="shop-layout">
+        <section id="sabores" aria-labelledby="flavors-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="flavors-title">Nuestros sabores</h2>
+              <p>Stock de hoy en tienda · vasos de 500 ml</p>
+            </div>
+          </div>
+          <div class="flavor-grid" id="flavor-grid"></div>
+        </section>
+
+        <aside class="order-panel" aria-labelledby="order-title">
+          <h2 id="order-title">Tu pedido</h2>
+          <div class="cart-count" id="cart-count" aria-live="polite">0 productos</div>
+          <div class="cart-items" id="cart-items"></div>
+          <div class="cart-totals">
+            <div class="total-row"><span>Subtotal</span><span id="subtotal">0,00 €</span></div>
+            <div class="total-row"><span>Entrega</span><span id="delivery-cost">—</span></div>
+            <div class="total-row grand"><span>Total</span><span id="total">0,00 €</span></div>
+          </div>
+          <form id="checkout-form">
+            <fieldset>
+              <legend>¿Cómo lo quieres?</legend>
+              <div class="fulfillment-options">
+                <label class="fulfillment-option">
+                  <input type="radio" name="fulfillment" value="delivery" checked>
+                  <span>🛵 A domicilio</span>
+                </label>
+                <label class="fulfillment-option">
+                  <input type="radio" name="fulfillment" value="pickup">
+                  <span>🏪 Recoger en tienda</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="checkout-fields">
+              <label>Tu nombre
+                <input name="name" autocomplete="name" required placeholder="Nombre y apellido">
+              </label>
+              <label>Teléfono
+                <input name="phone" type="tel" autocomplete="tel" required placeholder="Para confirmar tu pedido">
+              </label>
+              <label id="address-field">Dirección de entrega
+                <input name="address" autocomplete="street-address" required placeholder="Calle, número y piso">
+              </label>
+            </div>
+            <button class="button" id="submit-order" type="submit" disabled>Elige un granizado</button>
+            <p class="checkout-note">Entrega 2,50 € · gratis desde 15 €</p>
+            <div id="confirmation" role="status" aria-live="polite"></div>
+          </form>
+        </aside>
+      </div>
+    </main>
+    <footer>La Granizada · Hecho con fruta y un poquito de verano.</footer>
+
+    <script>
+      const flavors = [
+        { id: "fresa", name: "Fresa fresca", description: "Dulce, jugosa y hecha con fresas de verdad.", price: 4.5, stock: 12, frozen: true, emoji: "🍓", color: "#ffe3df" },
+        { id: "mango", name: "Mango tropical", description: "Un viaje directo al trópico, bien fresquito.", price: 4.8, stock: 8, frozen: true, emoji: "🥭", color: "#fff0ce" },
+        { id: "limon", name: "Limón chispeante", description: "Ácido, refrescante y perfecto para el calor.", price: 4.2, stock: 15, frozen: true, emoji: "🍋", color: "#f1f5c9" },
+        { id: "sandia", name: "Sandía de verano", description: "Ligera y dulce, con sabor a tarde de verano.", price: 4.5, stock: 6, frozen: true, emoji: "🍉", color: "#ffe0e4" },
+        { id: "maracuya", name: "Maracuyá", description: "Exótico, aromático y con un toque ácido.", price: 4.8, stock: 0, frozen: true, emoji: "🟠", color: "#ffe9d2" },
+        { id: "coco", name: "Coco cremoso", description: "Estamos preparando este sabor. ¡Muy pronto!", price: 4.8, stock: 0, frozen: false, emoji: "🥥", color: "#e6efe2" }
+      ];
+      const cart = new Map();
+      const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+      const flavorGrid = document.querySelector("#flavor-grid");
+      const cartItems = document.querySelector("#cart-items");
+      const checkoutForm = document.querySelector("#checkout-form");
+
+      function renderFlavors() {
+        flavorGrid.innerHTML = flavors.map((flavor) => {
+          const available = flavor.frozen && flavor.stock > 0;
+          const status = !flavor.frozen
+            ? "En preparación · aún no está congelado"
+            : flavor.stock === 0
+              ? "Agotado por hoy"
+              : `${flavor.stock} disponibles`;
+          const statusClass = !flavor.frozen ? "soon" : flavor.stock === 0 ? "out" : "";
+          return `
+            <article class="flavor-card">
+              <div class="flavor-art" style="--flavor-color: ${flavor.color}" aria-hidden="true">${flavor.emoji}</div>
+              <div class="flavor-info">
+                <div class="flavor-title"><h3>${flavor.name}</h3><span class="price">${money.format(flavor.price)}</span></div>
+                <p>${flavor.description}</p>
+                <div class="inventory ${statusClass}">${status}</div>
+                <button class="button" type="button" data-add="${flavor.id}" ${available ? "" : "disabled"}>
+                  ${available ? "Añadir al pedido" : flavor.frozen ? "Agotado" : "Próximamente"}
+                </button>
+              </div>
+            </article>`;
+        }).join("");
+      }
+
+      function renderCart() {
+        const entries = [...cart.entries()];
+        const count = entries.reduce((sum, [, quantity]) => sum + quantity, 0);
+        const subtotal = entries.reduce((sum, [id, quantity]) => {
+          const flavor = flavors.find((item) => item.id === id);
+          return sum + flavor.price * quantity;
+        }, 0);
+        const fulfillment = checkoutForm.elements.fulfillment.value;
+        const delivery = fulfillment === "delivery" && count > 0 && subtotal < 15 ? 2.5 : 0;
+
+        document.querySelector("#cart-count").textContent = `${count} ${count === 1 ? "producto" : "productos"}`;
+        document.querySelector("#subtotal").textContent = money.format(subtotal);
+        document.querySelector("#delivery-cost").textContent = count === 0 ? "—" : delivery === 0 ? "Gratis" : money.format(delivery);
+        document.querySelector("#total").textContent = money.format(subtotal + delivery);
+        document.querySelector("#submit-order").disabled = count === 0;
+        document.querySelector("#submit-order").textContent = count === 0 ? "Elige un granizado" : "Confirmar pedido";
+
+        if (count === 0) {
+          cartItems.innerHTML = '<p class="empty-cart">Tu carrito está esperando algo rico.</p>';
+        } else {
+          cartItems.innerHTML = entries.map(([id, quantity]) => {
+            const flavor = flavors.find((item) => item.id === id);
+            return `
+              <div class="cart-row">
+                <div><div class="cart-name">${flavor.name}</div><div class="cart-line-price">${money.format(flavor.price * quantity)}</div></div>
+                <div class="quantity-controls" aria-label="Cantidad de ${flavor.name}">
+                  <button type="button" data-change="${id}" data-delta="-1" aria-label="Quitar uno de ${flavor.name}">−</button>
+                  <span class="quantity">${quantity}</span>
+                  <button type="button" data-change="${id}" data-delta="1" aria-label="Añadir uno de ${flavor.name}" ${quantity >= flavor.stock ? "disabled" : ""}>+</button>
+                </div>
+              </div>`;
+          }).join("");
+        }
+      }
+
+      flavorGrid.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-add]");
+        if (!button) return;
+        const flavor = flavors.find((item) => item.id === button.dataset.add);
+        const quantity = cart.get(flavor.id) || 0;
+        if (flavor.frozen && quantity < flavor.stock) cart.set(flavor.id, quantity + 1);
+        document.querySelector("#confirmation").textContent = "";
+        renderCart();
+      });
+
+      cartItems.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-change]");
+        if (!button) return;
+        const id = button.dataset.change;
+        const nextQuantity = (cart.get(id) || 0) + Number(button.dataset.delta);
+        const flavor = flavors.find((item) => item.id === id);
+        if (nextQuantity <= 0) cart.delete(id);
+        else if (nextQuantity <= flavor.stock) cart.set(id, nextQuantity);
+        document.querySelector("#confirmation").textContent = "";
+        renderCart();
+      });
+
+      document.querySelectorAll('input[name="fulfillment"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          const delivery = input.value === "delivery" && input.checked;
+          const address = document.querySelector("#address-field input");
+          document.querySelector("#address-field").hidden = !delivery;
+          address.required = delivery;
+          document.querySelector("#confirmation").textContent = "";
+          renderCart();
+        });
+      });
+
+      checkoutForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (cart.size === 0 || !checkoutForm.reportValidity()) return;
+        const formData = new FormData(checkoutForm);
+        const name = formData.get("name").trim();
+        const method = formData.get("fulfillment") === "delivery" ? "a domicilio" : "para recoger en tienda";
+        const productCount = [...cart.values()].reduce((sum, quantity) => sum + quantity, 0);
+        const confirmation = document.querySelector("#confirmation");
+        confirmation.className = "confirmation";
+        confirmation.textContent = `¡Gracias, ${name}! Tu pedido de ${productCount} ${productCount === 1 ? "granizado está" : "granizados están"} listo ${method}. Esta demostración no envía pedidos a la tienda.`;
+      });
+
+      document.querySelector("#address-field").hidden = false;
+      renderFlavors();
+      renderCart();
+    </script>
+  </body>
+</html>
