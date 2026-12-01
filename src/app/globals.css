@@ -128,3 +128,29 @@
     @apply font-sans;
   }
 }
+
+/* ---------- Letra del sistema (rápida, sin descargar fuentes) ---------- */
+:root { --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+/* ---------- Colores de la marca (modo oscuro) ---------- */
+.dark {
+  --background: oklch(0.17 0.06 300);
+  --card: oklch(0.23 0.08 300);
+  --popover: oklch(0.23 0.08 300);
+  --primary: oklch(0.68 0.27 340);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.3 0.08 300);
+  --muted: oklch(0.28 0.07 300);
+  --muted-foreground: oklch(0.78 0.06 300);
+  --accent: oklch(0.32 0.1 300);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.68 0.27 340);
+}
+body { background-image: radial-gradient(circle at top, oklch(0.3 0.12 300), transparent 60%); background-attachment: fixed; }
+
+/* ---------- Al imprimir (QR de las mesas): fondo blanco y letra negra ---------- */
+@media print {
+  body { background: white !important; }
+  * { color: black !important; }
+}
