@@ -91,6 +91,17 @@ export function MenuCliente(inicial: Props) {
   }
   const cambiar = (item: ItemCarrito, d: number) =>
     setCarrito((l) => l.map((x) => (x === item ? { ...x, cantidad: x.cantidad + d } : x)).filter((x) => x.cantidad > 0));
+  // botones de la mesa: le suena al mesero en su celular
+  const [llamando, setLlamando] = useState<string | null>(null);
+  async function llamar(tipo: "mesero" | "cuenta") {
+    if (!mesa) return;
+    setLlamando(tipo);
+    const { data, error } = await supabase.rpc("llamar_mesero", { p_slug: negocio.slug, p_codigo: mesa.codigo, p_tipo: tipo });
+    setTimeout(() => setLlamando(null), 4000); // evita que lo toquen 20 veces seguidas
+    if (error) return toast.error(error.message);
+    if (data === "ya") toast.info("Ya le avisamos al mesero, ya viene 🙌");
+    else toast.success(tipo === "cuenta" ? "🧾 Listo, el mesero te trae la cuenta" : "🙋 Listo, el mesero ya viene");
+  }
   function tocarProducto(p: Producto) {
     if (p.es_granizado || gruposDe(p).length) setEligiendo(p);
     else agregar({ producto_id: p.id, cantidad: 1, sabores: [] });
@@ -113,8 +124,14 @@ export function MenuCliente(inicial: Props) {
       {negocio.abierto && esRestaurante && !mesa && (
         <Card className="border-primary/60"><CardContent>📱 Para pedir, escanea el código QR de tu mesa.</CardContent></Card>
       )}
-      {mesa && negocio.abierto && (
-        <p className="text-sm text-muted-foreground">Escoge lo que quieras y envíalo: llega directo a la cocina y te lo llevamos a la mesa. Pagas al final.</p>
+      {mesa && (
+        <>
+          {negocio.abierto && <p className="text-sm text-muted-foreground">Escoge lo que quieras y envíalo: llega directo a la cocina y te lo llevamos a la mesa. Pagas al final.</p>}
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" className="h-11" disabled={!!llamando} onClick={() => llamar("mesero")}>🙋 Llamar al mesero</Button>
+            <Button variant="outline" className="h-11" disabled={!!llamando} onClick={() => llamar("cuenta")}>🧾 Pedir la cuenta</Button>
+          </div>
+        </>
       )}
 
       {/* ---------- Estado de la máquina (solo granizados) ---------- */}
@@ -138,7 +155,7 @@ export function MenuCliente(inicial: Props) {
               const sePuede = puedePedir && p.disponible && (!p.es_granizado || hayListos);
               return (
                 <div key={p.id} className={cn("flex items-center gap-3 py-3", !p.disponible && "opacity-50")}>
-                  {p.foto_url && <img src={p.foto_url} alt="" className="size-16 rounded-xl object-cover" />}
+                  {p.foto_url && <img src={p.foto_url} alt="" loading="lazy" className="size-20 shrink-0 rounded-xl object-cover" />}
                   <div className="grid flex-1 gap-0.5">
                     <span className="font-bold">{p.nombre} {p.es_licor && <Badge variant="outline">+18</Badge>}</span>
                     {p.descripcion && <span className="text-sm text-muted-foreground">{p.descripcion}</span>}
@@ -214,8 +231,9 @@ function EscogerOpciones({ producto, grupos, opciones, sabores, onCerrar, onList
   return (
     <Dialog open={!!producto} onOpenChange={(o) => !o && onCerrar()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
+        {producto?.foto_url && <img src={producto.foto_url} alt="" className="-mt-2 aspect-video w-full rounded-xl object-cover" />}
         <DialogHeader>
-          <DialogTitle>{producto?.nombre}</DialogTitle>
+          <DialogTitle>{producto?.nombre} · {producto && pesos(producto.precio)}</DialogTitle>
           {producto?.descripcion && <DialogDescription>{producto.descripcion}</DialogDescription>}
         </DialogHeader>
 

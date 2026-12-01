@@ -2,13 +2,14 @@
 // Pantalla del MESERO (su celular): le suena cuando la cocina marca un pedido listo,
 // lo lleva a la mesa y lo marca entregado. Abajo, la cuenta de cada mesa para cobrar.
 import { Bell, Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePedidosHoy } from "@/hooks/use-pedidos-hoy";
 import { avisarPedidoNuevo } from "@/lib/aviso-sonoro";
-import { minutosDesde, pesos, type Pedido } from "@/lib/granizados";
+import { minutosDesde, pesos, type Llamado, type Pedido } from "@/lib/granizados";
+import { crearClienteNavegador } from "@/lib/supabase/client";
 import { usePanel } from "./panel-shell";
 
 export function Mesero() {
@@ -23,6 +24,36 @@ export function Mesero() {
     },
   });
   useEffect(() => { setPermiso("Notification" in window ? Notification.permission : "no"); }, []);
+
+  // ---------- Llamados de las mesas ("llamar al mesero" / "pedir la cuenta") ----------
+  const [supabase] = useState(crearClienteNavegador);
+  const [llamados, setLlamados] = useState<Llamado[]>([]);
+  const [, tic] = useState(0);
+  const cargarLlamados = useCallback(async () => {
+    const { data } = await supabase.from("llamados").select("*").eq("negocio_id", negocio.id).eq("atendido", false)
+      .gte("creado", new Date(Date.now() - 6 * 3600000).toISOString()).order("creado");
+    setLlamados((data as Llamado[]) || []);
+  }, [negocio.id, supabase]);
+  useEffect(() => {
+    cargarLlamados();
+    const canal = supabase.channel("llamados-" + negocio.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "llamados", filter: `negocio_id=eq.${negocio.id}` }, ({ new: n }) => {
+        const l = n as Llamado;
+        avisarPedidoNuevo(l.tipo === "cuenta" ? `🧾 ${l.mesa} pide la cuenta` : `🙋 ${l.mesa} te llama`, "Toca para ver");
+        toast(l.tipo === "cuenta" ? `🧾 ${l.mesa} pide la cuenta` : `🙋 ${l.mesa} te llama`);
+        setLlamados((x) => [...x, l]);
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "llamados", filter: `negocio_id=eq.${negocio.id}` }, ({ new: n }) =>
+        setLlamados((x) => ((n as Llamado).atendido ? x.filter((y) => y.id !== (n as Llamado).id) : x)))
+      .subscribe();
+    const reloj = setInterval(() => tic((x) => x + 1), 30000);
+    return () => { supabase.removeChannel(canal); clearInterval(reloj); };
+  }, [negocio.id, supabase, cargarLlamados]);
+  async function atender(l: Llamado) {
+    setLlamados((x) => x.filter((y) => y.id !== l.id));
+    const { error } = await supabase.from("llamados").update({ atendido: true }).eq("id", l.id);
+    if (error) { toast.error(error.message); cargarLlamados(); }
+  }
 
   const listos = pedidos.filter((p) => p.estado === "listo");
   const enCocina = pedidos.filter((p) => p.estado === "nuevo" || p.estado === "preparando");
@@ -40,6 +71,22 @@ export function Mesero() {
       <h1 className="text-2xl font-black">🛎️ Mesero</h1>
       {permiso === "default" && (
         <Button variant="outline" onClick={async () => setPermiso(await Notification.requestPermission())}><Bell /> Activar avisos</Button>
+      )}
+
+      {/* ---------- Mesas que llaman ---------- */}
+      {llamados.length > 0 && (
+        <section className="grid gap-2">
+          <h2 className="text-lg font-black">Te están llamando ({llamados.length})</h2>
+          {llamados.map((l) => (
+            <div key={l.id} className="flex items-center justify-between gap-3 rounded-xl border-2 border-yellow-400 bg-yellow-400/10 p-3">
+              <div>
+                <p className="text-xl font-black">{l.tipo === "cuenta" ? "🧾" : "🙋"} {l.mesa}</p>
+                <p className="text-sm text-muted-foreground">{l.tipo === "cuenta" ? "Pide la cuenta" : "Llama al mesero"} · hace {minutosDesde(l.creado)} min</p>
+              </div>
+              <Button size="lg" onClick={() => atender(l)}><Check /> Ya fui</Button>
+            </div>
+          ))}
+        </section>
       )}
 
       {/* ---------- Para llevar a la mesa ---------- */}

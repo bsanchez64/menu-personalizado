@@ -9,6 +9,10 @@ export interface Negocio {
   abierto: boolean; minutos_congelar: number; vende_licor: boolean; tipo: TipoNegocio;
 }
 export type TipoNegocio = "granizados" | "restaurante";
+export type Rol = "dueno" | "empleado" | "cocina" | "mesero";
+export interface Llamado { id: string; negocio_id: string; mesa_id: string | null; mesa: string; tipo: "mesero" | "cuenta"; atendido: boolean; creado: string }
+export interface MiembroEquipo { user_id: string; correo: string; rol: Rol }
+export const ROLES: Record<Rol, string> = { dueno: "👑 Dueño", empleado: "🧑 Empleado", cocina: "👩‍🍳 Cocina", mesero: "🛎️ Mesero" };
 export interface Sabor {
   id: string; negocio_id: string; nombre: string; color: string; activo: boolean;
   estado: EstadoSabor; listo_aprox: string | null; orden: number; actualizado: string;
@@ -86,6 +90,6 @@ export const textoDias = (dias: number[] | null) => (!dias?.length ? "Todos los 
 
 // "Enclocha 2 San Pío" → "enclocha-2-san-pio"
 export const aSlug = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 // Rutas de la app que no pueden ser el link de un negocio
 export const SLUGS_RESERVADOS = ["panel", "api", "auth", "login", "admin", "_next"];
