@@ -5,7 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -107,72 +107,66 @@ export function MenuCliente(inicial: Props) {
     else agregar({ producto_id: p.id, cantidad: 1, sabores: [] });
   }
 
+  // datos que necesita cada plato para pintarse con su botón de agregar
+  const datosDe = (p: Producto) => ({
+    enCarrito: carrito.filter((i) => i.producto_id === p.id).reduce((t, i) => t + i.cantidad, 0),
+    sePuede: puedePedir && p.disponible && (!p.es_granizado || hayListos),
+  });
+
   return (
-    <main className="mx-auto grid max-w-2xl gap-4 p-4 pb-32">
-      <header className="flex items-center gap-3 py-2">
-        {negocio.logo_url ? <img src={negocio.logo_url} alt="" className="size-14 rounded-2xl object-cover" /> : <span className="text-5xl">{esRestaurante ? "🍽️" : "🍧"}</span>}
-        <div className="flex-1">
-          <h1 className="text-2xl font-black">{negocio.nombre}</h1>
-          {negocio.direccion && <p className="text-sm text-muted-foreground">📍 {negocio.direccion}</p>}
-        </div>
-        {mesa && <Badge className="h-8 px-3 text-base">🪑 {mesa.nombre}</Badge>}
-      </header>
+    // Carta tipo afiche: fondo crema; comidas en estilo rojo con fotos, bebidas en estilo azul en lista
+    <div className="min-h-screen bg-[#efe8d8] text-[#3b2a20] [background-image:radial-gradient(#00000008_1px,transparent_1px)] [background-size:14px_14px]">
+      <main className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-6 pb-32">
+        {/* ---------- Encabezado: logo, nombre y el gran MENÚ ---------- */}
+        <header className="relative grid justify-items-center gap-1 text-center">
+          {mesa && (
+            <span className="absolute top-0 right-0 rounded-full bg-[#2a62b8] px-3 py-1 font-platillo text-sm text-white shadow">🪑 {mesa.nombre}</span>
+          )}
+          {negocio.logo_url
+            ? <img src={negocio.logo_url} alt="" className="size-16 rounded-2xl object-cover shadow" />
+            : <span className="text-4xl">{esRestaurante ? "🍽️" : "🍧"}</span>}
+          <p className="font-bloque text-base text-[#2a62b8] uppercase">{negocio.nombre}</p>
+          <h1 className="font-bloque text-[4.5rem] leading-[0.9] text-[#e4432b] drop-shadow-[3px_3px_0_#00000018] sm:text-[6.5rem]">MENÚ</h1>
+          <div className="mt-1 h-1 w-40 rounded-full bg-[#e4432b]" />
+          {negocio.direccion && <p className="mt-1 text-sm text-[#3b2a20]/70">📍 {negocio.direccion}</p>}
+        </header>
 
-      {!negocio.abierto && (
-        <Card className="border-yellow-400/60"><CardContent className="text-yellow-300">⏸ En este momento no estamos recibiendo pedidos. Puedes ver la carta.</CardContent></Card>
-      )}
-      {negocio.abierto && esRestaurante && !mesa && (
-        <Card className="border-primary/60"><CardContent>📱 Para pedir, escanea el código QR de tu mesa.</CardContent></Card>
-      )}
-      {mesa && (
-        <>
-          {negocio.abierto && <p className="text-sm text-muted-foreground">Escoge lo que quieras y envíalo: llega directo a la cocina y te lo llevamos a la mesa. Pagas al final.</p>}
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" className="h-11" disabled={!!llamando} onClick={() => llamar("mesero")}>🙋 Llamar al mesero</Button>
-            <Button variant="outline" className="h-11" disabled={!!llamando} onClick={() => llamar("cuenta")}>🧾 Pedir la cuenta</Button>
+        {!negocio.abierto && (
+          <Aviso>⏸ En este momento no estamos recibiendo pedidos. Puedes ver la carta.</Aviso>
+        )}
+        {negocio.abierto && esRestaurante && !mesa && <Aviso>📱 Para pedir, escanea el código QR de tu mesa.</Aviso>}
+        {mesa && (
+          <div className="grid gap-2">
+            {negocio.abierto && (
+              <p className="text-center text-sm text-[#3b2a20]/75">Toca <b>🛒 Agregar</b> al lado del precio y envía tu pedido: llega directo a la cocina. Pagas al final.</p>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <BotonMesa disabled={!!llamando} onClick={() => llamar("mesero")}>🙋 Llamar al mesero</BotonMesa>
+              <BotonMesa disabled={!!llamando} onClick={() => llamar("cuenta")}>🧾 Pedir la cuenta</BotonMesa>
+            </div>
           </div>
-        </>
-      )}
+        )}
 
-      {/* ---------- Estado de la máquina (solo granizados) ---------- */}
-      {sabores.length > 0 && (
-        <Card>
-          <CardHeader><CardTitle className="text-lg">🍧 Sabores de hoy</CardTitle></CardHeader>
-          <CardContent className="grid gap-3">
-            {!hayListos && <p className="text-sm text-muted-foreground">Ningún sabor está listo todavía. Mira cuánto le falta a cada uno 👇</p>}
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{sabores.map((s) => <SaborChip key={s.id} sabor={s} />)}</div>
-          </CardContent>
-        </Card>
-      )}
+        {/* ---------- Estado de la máquina (solo granizados) ---------- */}
+        {sabores.length > 0 && (
+          <Card className="dark">
+            <CardHeader><CardTitle className="text-lg">🍧 Sabores de hoy</CardTitle></CardHeader>
+            <CardContent className="grid gap-3">
+              {!hayListos && <p className="text-sm text-muted-foreground">Ningún sabor está listo todavía. Mira cuánto le falta a cada uno 👇</p>}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{sabores.map((s) => <SaborChip key={s.id} sabor={s} />)}</div>
+            </CardContent>
+          </Card>
+        )}
 
-      {/* ---------- Carta ---------- */}
-      {grupos.map(({ c, l }) => (
-        <Card key={c.id}>
-          <CardHeader><CardTitle className="text-lg">{c.icono} {c.nombre}</CardTitle></CardHeader>
-          <CardContent className="grid divide-y divide-border">
-            {l.map((p) => {
-              const enCarrito = carrito.filter((i) => i.producto_id === p.id).reduce((t, i) => t + i.cantidad, 0);
-              const sePuede = puedePedir && p.disponible && (!p.es_granizado || hayListos);
-              return (
-                <div key={p.id} className={cn("flex items-center gap-3 py-3", !p.disponible && "opacity-50")}>
-                  {p.foto_url && <img src={p.foto_url} alt="" loading="lazy" className="size-20 shrink-0 rounded-xl object-cover" />}
-                  <div className="grid flex-1 gap-0.5">
-                    <span className="font-bold">{p.nombre} {p.es_licor && <Badge variant="outline">+18</Badge>}</span>
-                    {p.descripcion && <span className="text-sm text-muted-foreground">{p.descripcion}</span>}
-                    {!!p.dias?.length && <span className="text-xs text-cyan-300">📅 {textoDias(p.dias)}</span>}
-                    <span className="font-extrabold">{pesos(p.precio)}{!p.disponible && <span className="font-normal text-muted-foreground"> · se acabó</span>}</span>
-                  </div>
-                  {puedePedir && (
-                    <Button disabled={!sePuede} onClick={() => tocarProducto(p)}>
-                      {enCarrito ? `+ (${enCarrito})` : "+ Agregar"}
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      ))}
+        {/* ---------- Carta ---------- */}
+        {grupos.map(({ c, l }) =>
+          esBebida(c, l) ? (
+            <SeccionBebidas key={c.id} c={c} l={l} puedePedir={puedePedir} datosDe={datosDe} onAgregar={tocarProducto} />
+          ) : (
+            <SeccionComidas key={c.id} c={c} l={l} puedePedir={puedePedir} datosDe={datosDe} onAgregar={tocarProducto} />
+          ),
+        )}
+      </main>
 
       <EscogerOpciones
         key={eligiendo?.id ?? "nada"} producto={eligiendo} grupos={eligiendo ? gruposDe(eligiendo) : []} opciones={opciones} sabores={sabores}
@@ -185,13 +179,154 @@ export function MenuCliente(inicial: Props) {
       />
 
       {unidades > 0 && puedePedir && (
-        <div className="fixed inset-x-0 bottom-0 border-t bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-          <Button size="lg" className="mx-auto flex h-12 w-full max-w-2xl text-base font-extrabold" onClick={() => setViendoPedido(true)}>
-            Ver pedido · {unidades} {unidades === 1 ? "producto" : "productos"} · {pesos(total)}
-          </Button>
+        <div className="fixed inset-x-0 bottom-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button" onClick={() => setViendoPedido(true)}
+            className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 rounded-full border-2 border-[#3b2a20]/15 bg-[#e4432b] px-5 text-white shadow-[0_8px_24px_#e4432b55] transition active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-2 font-platillo text-lg">
+              <span className="relative"><ShoppingCart className="size-6" /><span className="absolute -top-2 -right-2.5 grid size-5 place-content-center rounded-full bg-white text-xs font-black text-[#e4432b]">{unidades}</span></span>
+              <span className="ml-2">Ver pedido</span>
+            </span>
+            <span className="font-platillo text-2xl">{pesos(total)}</span>
+          </button>
         </div>
       )}
-    </main>
+    </div>
+  );
+}
+
+// ---------- Piezas de la carta tipo afiche ----------
+const ROJO = "#e4432b", AZUL = "#2a62b8";
+const PALABRAS_BEBIDA = /bebida|jugo|caf[eé]|\bt[eé]\b|granizad|limonad|batido|malteada|smoothie|gaseosa|soda|cerveza|licor|c[oó]ctel|frapp|chocolate|aromática|aromatica/i;
+// Las bebidas van en lista azul (estilo 1); lo demás en tarjetas rojas con foto (estilo 2)
+function esBebida(c: Categoria, l: Producto[]) {
+  return PALABRAS_BEBIDA.test(c.nombre) || (l.length > 0 && l.every((p) => p.es_granizado));
+}
+
+type DatosPlato = { enCarrito: number; sePuede: boolean };
+interface PropsSeccion {
+  c: Categoria; l: Producto[]; puedePedir: boolean; datosDe: (p: Producto) => DatosPlato; onAgregar: (p: Producto) => void;
+}
+
+function Aviso({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-2xl border-2 border-dashed border-[#e4432b]/50 bg-white/60 px-4 py-3 text-center font-medium">{children}</div>;
+}
+function BotonMesa(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button" {...props}
+      className="h-11 rounded-full border-2 border-[#2a62b8] bg-white/70 font-platillo text-base text-[#2a62b8] transition hover:bg-[#2a62b8] hover:text-white disabled:opacity-50"
+    />
+  );
+}
+
+// El botón que va al lado del precio: agrega el plato al pedido que se manda a la cocina
+function BotonAgregar({ p, d, color, onAgregar }: { p: Producto; d: DatosPlato; color: string; onAgregar: (p: Producto) => void }) {
+  return (
+    <button
+      type="button" disabled={!d.sePuede} onClick={() => onAgregar(p)}
+      aria-label={`Agregar ${p.nombre} al pedido`}
+      style={{ backgroundColor: color }}
+      className="relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-platillo text-[15px] text-white shadow-[0_3px_0_#00000030] transition active:translate-y-0.5 active:shadow-none disabled:opacity-40 disabled:grayscale"
+    >
+      <ShoppingCart className="size-4" />
+      Agregar
+      {d.enCarrito > 0 && (
+        <span style={{ color }} className="absolute -top-2 -right-2 grid size-5 place-content-center rounded-full border-2 bg-white text-[11px] font-black" >{d.enCarrito}</span>
+      )}
+    </button>
+  );
+}
+
+// ---------- Estilo 2 (rojo): comidas con foto grande, alternando izquierda y derecha ----------
+function SeccionComidas({ c, l, puedePedir, datosDe, onAgregar }: PropsSeccion) {
+  return (
+    <section className="grid gap-5">
+      <h2 className="flex items-center gap-3 font-bloque text-xl leading-tight sm:text-2xl text-[#e4432b]">
+        <span className="grid size-11 place-content-center rounded-full bg-[#e4432b] text-2xl">{c.icono}</span>
+        {c.nombre}
+        <span className="h-1 flex-1 rounded-full bg-[#e4432b]/30" />
+      </h2>
+      {l.map((p, i) => {
+        const d = datosDe(p), derecha = i % 2 === 1;
+        return (
+          <article
+            key={p.id}
+            className={cn(
+              "relative flex min-h-36 items-center gap-2 rounded-[2rem] border-[3px] border-[#e4432b] bg-[#f6f1e6] py-3 shadow-[6px_6px_0_#e4432b22]",
+              derecha ? "flex-row-reverse pr-1 pl-4" : "pr-4 pl-1",
+              !p.disponible && "opacity-60",
+            )}
+          >
+            {/* foto redonda que se "sale" de la tarjeta, con una mancha roja detrás */}
+            <div className={cn("relative -my-6 w-32 shrink-0 sm:w-40", derecha ? "-mr-4" : "-ml-4")}>
+              <div className={cn("absolute inset-2 rounded-full bg-[#e4432b]", derecha ? "translate-x-2 translate-y-2" : "-translate-x-2 translate-y-2")} />
+              {p.foto_url
+                ? <img src={p.foto_url} alt="" loading="lazy" className={cn("relative aspect-square w-full rounded-full border-4 border-[#f6f1e6] object-cover shadow-lg", !p.disponible && "grayscale")} />
+                : <div className="relative grid aspect-square w-full place-content-center rounded-full border-4 border-[#f6f1e6] bg-[#f3d9c9] text-6xl shadow-lg">{c.icono}</div>}
+              {p.disponible && !!p.dias?.length && <Sello className={derecha ? "-left-1" : "-right-1"}>{textoDias(p.dias)}</Sello>}
+              {!p.disponible && <Sello className={derecha ? "-left-1" : "-right-1"}>Se acabó</Sello>}
+            </div>
+
+            <div className={cn("grid min-w-0 flex-1 gap-1", derecha ? "text-left" : "text-right")}>
+              <h3 className="font-platillo text-[1.6rem] leading-none text-[#3b2a20]">
+                {p.nombre} {p.es_licor && <span className="align-middle text-sm text-[#e4432b]">+18</span>}
+              </h3>
+              {p.descripcion && <p className="text-[13px] leading-snug font-semibold text-[#3b2a20]/80 uppercase">{p.descripcion}</p>}
+              <div className={cn("mt-1 flex flex-wrap items-center gap-3", derecha ? "justify-start" : "justify-end")}>
+                <span className="font-platillo text-[1.75rem] leading-none text-[#e4432b]">{pesos(p.precio)}</span>
+                {puedePedir && <BotonAgregar p={p} d={d} color={ROJO} onAgregar={onAgregar} />}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
+function Sello({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("absolute -top-1 max-w-24 -rotate-12 rounded-md bg-[#e4432b] px-2 py-0.5 text-center font-platillo text-sm leading-tight text-white uppercase shadow", className)}>
+      {children}
+    </span>
+  );
+}
+
+// ---------- Estilo 1 (azul): bebidas en lista, dos columnas en pantallas grandes ----------
+function SeccionBebidas({ c, l, puedePedir, datosDe, onAgregar }: PropsSeccion) {
+  return (
+    <section className="grid gap-3 rounded-[2rem] border-[3px] border-[#2a62b8] bg-[#f6f1e6] p-4 shadow-[6px_6px_0_#2a62b822] sm:p-5">
+      <h2 className="flex items-center gap-2 font-bloque text-xl leading-tight sm:text-2xl text-[#2a62b8]">
+        {c.nombre} <span className="text-2xl">{c.icono}</span>
+      </h2>
+      <div className="h-0.5 rounded-full bg-[#2a62b8]/40" />
+      <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        {l.map((p) => {
+          const d = datosDe(p);
+          return (
+            <li key={p.id} className={cn("flex gap-3", !p.disponible && "opacity-50")}>
+              {p.foto_url
+                ? <img src={p.foto_url} alt="" loading="lazy" className="size-12 shrink-0 rounded-full border-2 border-[#2a62b8] object-cover" />
+                : <span className="grid size-12 shrink-0 place-content-center rounded-full border-2 border-[#2a62b8] text-2xl">{c.icono}</span>}
+              <div className="grid flex-1 gap-0.5 font-redonda">
+                <div className="flex items-baseline gap-2">
+                  <h3 className="font-platillo text-lg leading-tight text-[#2a62b8]">{p.nombre}{p.es_licor && <span className="ml-1 text-xs">+18</span>}</h3>
+                  <span className="mb-1 flex-1 border-b-2 border-dotted border-[#2a62b8]/35" />
+                </div>
+                {p.descripcion && <p className="text-[13px] leading-snug text-[#2a62b8]/80">{p.descripcion}</p>}
+                {!!p.dias?.length && <p className="text-xs text-[#2a62b8]/70">📅 {textoDias(p.dias)}</p>}
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="font-platillo text-xl text-[#2a62b8]">{pesos(p.precio)}{!p.disponible && <span className="text-sm font-normal"> · se acabó</span>}</span>
+                  {puedePedir && <BotonAgregar p={p} d={d} color={AZUL} onAgregar={onAgregar} />}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
