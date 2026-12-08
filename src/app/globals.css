@@ -10,9 +10,10 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
-  --font-bloque: var(--font-rubik);
-  --font-platillo: var(--font-lilita);
-  --font-redonda: var(--font-fredoka);
+  --font-titulos: var(--font-fraunces);
+  --font-titulos--font-variation-settings: "SOFT" 100, "WONK" 1;
+  --font-botones: var(--font-bricolage);
+  --font-textos: var(--font-inter);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -156,4 +157,18 @@ body { background-image: radial-gradient(circle at top, oklch(0.3 0.12 300), tra
 @media print {
   body { background: white !important; }
   * { color: black !important; }
+}
+/* ---------- Carta tipo libro: la hoja entra girando como cuando se pasa una página ---------- */
+@keyframes hoja-adelante {
+  from { transform: rotateY(-60deg); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes hoja-atras {
+  from { transform: rotateY(60deg); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+.hoja-adelante { transform-origin: left center; animation: hoja-adelante 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hoja-atras { transform-origin: right center; animation: hoja-atras 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-adelante, .hoja-atras { animation-duration: 1ms; }
 }
